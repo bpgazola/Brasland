@@ -144,10 +144,12 @@
   function layout() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const vw = stage.clientWidth;
-    const vh = stage.clientHeight;
+    const ch = stage.clientHeight;                       // altura total do canvas
+    const floorH = mqDesktop.matches ? Math.max(0, ch - window.innerHeight) : 0;
+    const vh = ch - floorH;                              // área visível enquanto a seção está fixa
     const hh = header.offsetHeight;
     canvas.width = Math.round(vw * dpr);
-    canvas.height = Math.round(vh * dpr);
+    canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingQuality = 'high';
 
@@ -172,7 +174,7 @@
       const y = Math.max(contentBottom - 0.05 * fh, contentBottom + (vh - contentBottom - 0.9 * fh) * 0.42 - 0.05 * fh);
       yStart = yEnd = y;
     }
-    geo = { vw, vh, fw, fh, x, yStart, yEnd };
+    geo = { vw, vh: ch, fw, fh, x, yStart, yEnd };
     lastKey = '';
   }
 
@@ -185,27 +187,35 @@
   function drawFrame(img, x, y, w, h) {
     const { vw, vh } = geo;
     const iw = img.naturalWidth, ih = img.naturalHeight;
-    // Preenche além do quadro esticando as bordas (fundo azul em cima, piso laranja embaixo)
+    // Fundo azul acima do quadro e laterais esticando as bordas
     if (y > 0) ctx.drawImage(img, 0, 0, iw, 1, 0, 0, vw, y + 1);
     if (x > 0) ctx.drawImage(img, 0, 0, 1, ih, 0, y, x + 1, h);
     if (x + w < vw) ctx.drawImage(img, iw - 1, 0, 1, ih, x + w - 1, y, vw - (x + w) + 1, h);
+
+    // Piso laranja uniforme abaixo do quadro
+    const bottom = y + h;
+    if (bottom < vh) {
+      const floor = ctx.createLinearGradient(0, 0, vw, 0);
+      FLOOR_STOPS.forEach(([o, c]) => floor.addColorStop(o, c));
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, bottom - 1, vw, vh - bottom + 1);
+    }
     ctx.drawImage(img, x, y, w, h);
 
-    // Transição suave: a parte de baixo do quadro (sombra) se dissolve no piso laranja,
-    // que continua igual até a próxima seção (.hero__floor usa as mesmas cores)
-    const floor = ctx.createLinearGradient(0, 0, vw, 0);
-    FLOOR_STOPS.forEach(([o, c]) => floor.addColorStop(o, c));
-    ctx.fillStyle = floor;
-    const fadeTop = y + h * 0.9;
-    const fadeH = y + h - fadeTop;
-    const steps = 32;
-    for (let i = 0; i < steps; i++) {
-      const t = (i + 1) / steps;
-      ctx.globalAlpha = t * t * (3 - 2 * t); // smoothstep
-      ctx.fillRect(0, fadeTop + (fadeH * i) / steps, vw, fadeH / steps + 1);
+    // A sombra continua abaixo do quadro (última linha esticada) e se dissolve no piso
+    if (bottom < vh) {
+      const L = Math.max(vh - bottom, h * 0.14);
+      const steps = 40;
+      for (let i = 0; i < steps; i++) {
+        const t = i / steps;
+        ctx.globalAlpha = 1 - t * t * (3 - 2 * t);
+        const sy = bottom - 1 + (L * i) / steps, sh = L / steps + 1;
+        ctx.drawImage(img, 0, ih - 3, iw, 1, x, sy, w, sh);
+        if (x > 0) ctx.drawImage(img, 0, ih - 3, 1, 1, 0, sy, x + 1, sh);
+        if (x + w < vw) ctx.drawImage(img, iw - 1, ih - 3, 1, 1, x + w - 1, sy, vw - (x + w) + 1, sh);
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
-    if (y + h < vh) ctx.fillRect(0, y + h - 1, vw, vh - (y + h) + 1);
   }
 
   function render() {

@@ -240,12 +240,15 @@ ul { list-style: none; }
    ========================================================= */
 .hero { background: var(--navy); }
 .hero__track { position: relative; height: 240vh; }
-.hero__floor { height: clamp(40px, 6vw, 100px); background: linear-gradient(90deg, #ec792e, #f17e30 16%, #f38332 50%, #f27f32 78%, #ee7b30); }
 @media (min-width: 900px) { .hero__track { height: 320vh; } }
-@media (max-width: 899px) { .hero__floor { display: none; } }
 .hero__stage {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   background: linear-gradient(var(--navy-2) 60%, var(--orange-floor) 60%);
+}
+/* Desktop: o palco é um pouco mais alto que a tela; a parte de baixo é o piso laranja
+   (desenhado no mesmo canvas, com a sombra se dissolvendo) que aparece ao soltar a seção */
+@media (min-width: 900px) {
+  .hero__stage { --floor: clamp(40px, 6vw, 100px); height: calc(100vh + var(--floor)); }
 }
 .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__content {
