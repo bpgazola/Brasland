@@ -98,9 +98,9 @@
   const wordmark = $('.hero__wordmark');
   const heroTitle = $('.hero__title');
   const heroAside = $('.hero__aside');
-  const hint = $('.hero__hint');
 
   const FRAME_COUNT = 96;
+  const FLOOR_STOPS = [[0, '#ec792e'], [0.16, '#f17e30'], [0.5, '#f38332'], [0.78, '#f27f32'], [1, '#ee7b30']];
   const SRC_W = 1280, SRC_H = 720;
   const frameSet = mqDesktop.matches ? 'lg' : 'sm';
   const frames = new Array(FRAME_COUNT);
@@ -154,10 +154,12 @@
     let fw, fh, x, yStart, yEnd;
     if (mqDesktop.matches) {
       // Máquina inteira visível (aprox. 7%–93% da altura do quadro)
-      const s = Math.min((vw * 1.04) / SRC_W, (vh - hh - 16) / (0.88 * SRC_H));
+      // No fim do scroll o quadro inteiro (com a sombra) fica dentro do palco,
+      // para o piso laranja continuar sem emenda até a próxima seção
+      const s = Math.min((vw * 1.04) / SRC_W, (vh - hh - 6) / (0.95 * SRC_H));
       fw = SRC_W * s; fh = SRC_H * s;
       x = (vw - fw) / 2;
-      yEnd = Math.max(hh - 0.06 * fh, vh - 0.95 * fh);
+      yEnd = Math.max(hh - 0.05 * fh, vh - fh - 2);
       yStart = Math.max(yEnd, Math.min(0.17 * vw, vh - 0.62 * fh)); // composição do Figma no início
     } else {
       // Mobile: título, texto e CTA em cima; máquina ocupando o espaço restante
@@ -185,10 +187,25 @@
     const iw = img.naturalWidth, ih = img.naturalHeight;
     // Preenche além do quadro esticando as bordas (fundo azul em cima, piso laranja embaixo)
     if (y > 0) ctx.drawImage(img, 0, 0, iw, 1, 0, 0, vw, y + 1);
-    if (y + h < vh) ctx.drawImage(img, 0, ih - 1, iw, 1, 0, y + h - 1, vw, vh - (y + h) + 1);
     if (x > 0) ctx.drawImage(img, 0, 0, 1, ih, 0, y, x + 1, h);
     if (x + w < vw) ctx.drawImage(img, iw - 1, 0, 1, ih, x + w - 1, y, vw - (x + w) + 1, h);
     ctx.drawImage(img, x, y, w, h);
+
+    // Transição suave: a parte de baixo do quadro (sombra) se dissolve no piso laranja,
+    // que continua igual até a próxima seção (.hero__floor usa as mesmas cores)
+    const floor = ctx.createLinearGradient(0, 0, vw, 0);
+    FLOOR_STOPS.forEach(([o, c]) => floor.addColorStop(o, c));
+    ctx.fillStyle = floor;
+    const fadeTop = y + h * 0.9;
+    const fadeH = y + h - fadeTop;
+    const steps = 32;
+    for (let i = 0; i < steps; i++) {
+      const t = (i + 1) / steps;
+      ctx.globalAlpha = t * t * (3 - 2 * t); // smoothstep
+      ctx.fillRect(0, fadeTop + (fadeH * i) / steps, vw, fadeH / steps + 1);
+    }
+    ctx.globalAlpha = 1;
+    if (y + h < vh) ctx.fillRect(0, y + h - 1, vw, vh - (y + h) + 1);
   }
 
   function render() {
@@ -211,7 +228,6 @@
 
     wordmark.style.top = `${y + 0.627 * geo.fh}px`;
     wordmark.style.opacity = String(1 - clamp((p - 0.14) / 0.22));
-    hint.style.opacity = String(1 - clamp(p / 0.05));
     const o = desktop ? String(1 - clamp((p - 0.02) / 0.14)) : '';
     heroTitle.style.opacity = o;
     heroAside.style.opacity = o;

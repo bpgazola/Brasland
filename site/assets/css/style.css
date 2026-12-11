@@ -242,6 +242,7 @@ ul { list-style: none; }
 .hero__track { position: relative; height: 240vh; }
 .hero__floor { height: clamp(40px, 6vw, 100px); background: linear-gradient(90deg, #ec792e, #f17e30 16%, #f38332 50%, #f27f32 78%, #ee7b30); }
 @media (min-width: 900px) { .hero__track { height: 320vh; } }
+@media (max-width: 899px) { .hero__floor { display: none; } }
 .hero__stage {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   background: linear-gradient(var(--navy-2) 60%, var(--orange-floor) 60%);
@@ -262,7 +263,6 @@ ul { list-style: none; }
 }
 @media (min-width: 900px) {
   .hero__aside { width: min(448px, 34vw); margin-top: 13px; }
-  .hero__hint { display: none; }
 }
 .hero__text { color: #fff; font-size: var(--fs-body); line-height: 1.2; margin: 22px 0 28px; }
 
@@ -282,21 +282,11 @@ ul { list-style: none; }
   width: calc(min(100%, var(--maxw)) - 2 * var(--pad)); max-width: none; height: auto;
   translate: -50% -50%; will-change: opacity, top;
 }
-.hero__hint {
-  position: absolute; z-index: 3; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  text-shadow: 0 1px 6px rgba(0,0,0,.25);
-}
-.hero__hint span { width: 22px; height: 34px; border: 2px solid #fff; border-radius: 12px; position: relative; }
-.hero__hint span::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: wheel 1.6s infinite; }
-@keyframes wheel { 0% { opacity: 0; transform: translateY(-3px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(9px); } }
-
 /* intro mobile (fora do palco) */
 .hero-intro { background: var(--navy); padding: 36px 0 48px; }
 .hero-intro .video-thumb { aspect-ratio: 16 / 8; }
 .hero-intro .video-thumb::after { content: "Assista ao vídeo institucional"; position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.hero-intro { background: var(--orange-floor); padding: 0 0 40px; }
+.hero-intro { background: linear-gradient(90deg, #ec792e, #f17e30 16%, #f38332 50%, #f27f32 78%, #ee7b30); padding: 0 0 40px; }
 
 /* =========================================================
    PORTE IDEAL
@@ -521,5 +511,5 @@ ul { list-style: none; }
   .js .reveal.is-in { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .video-thumb__play, .hero__hint span::after, .pin.is-active::after { animation: none; }
+  .video-thumb__play, .pin.is-active::after { animation: none; }
 }
